@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+output.mp4
+*.part
+.DS_Store
+
+data/browser-profile/**
+!data/browser-profile/.gitkeep
+data/discovery/**
+!data/discovery/.gitkeep
+data/logs/**
+!data/logs/.gitkeep
