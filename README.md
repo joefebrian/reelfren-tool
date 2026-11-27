@@ -1,12 +1,16 @@
 # ReelFren Downloader
 
-Personal-use macOS tool. Give it a ReelFren watch URL and it saves the episodes for that title on your Mac.
+Personal-use tool for macOS, Windows, and Linux. Give it a ReelFren watch or drama URL and it saves the episodes on that computer.
 
 It does not upload, share, or sync files. Requests run one episode at a time, with a pause between episodes.
 
-## Install on another Mac
+## Install on another computer
 
-Repo: https://github.com/joefebrian/reelfren-tool (private). Sign in to the same GitHub account on that Mac, then:
+Repo: https://github.com/joefebrian/reelfren-tool (private). Sign in as `joefebrian` on that computer (`gh auth login`), then clone and install. Python 3.11 or newer is required. Downloads, logs, and the browser profile stay on each computer. They are not in git. If Cloudflare shows a check, run `reelfren discover "<watch-url>" --headful` once on that machine.
+
+`ffmpeg` is only needed when a provider offers HLS (`.m3u8`) and yt-dlp cannot mux it. `ffprobe`, when it is installed, labels the real video height after a download.
+
+### macOS
 
 ```bash
 brew install python@3.12 python-tk@3.12 gh
@@ -17,15 +21,57 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 python -m playwright install chromium
-chmod +x start.command
+chmod +x start.command start.sh
 reelfren --help
 ```
 
-`ffmpeg` is only needed when a provider offers HLS (`.m3u8`) and yt-dlp cannot mux it. `ffprobe`, if installed, labels the real video height after a download. The GUI needs Tk (`brew install python-tk@3.12`). Open it with `python -m reelfren_tool.gui` or by double-clicking `start.command`.
+GUI: double-click `start.command`, or run `python -m reelfren_tool.gui`.
 
-Downloads, logs, and the browser profile stay on each Mac. They are not in git. If Cloudflare asks for a check, run `reelfren discover "<watch-url>" --headful` once on that Mac.
+### Windows
+
+Install Python 3.12 from python.org and check "Add python.exe to PATH". Tk is included. Then in Command Prompt:
+
+```bat
+winget install --id GitHub.cli
+gh auth login
+gh repo clone joefebrian/reelfren-tool
+cd reelfren-tool
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m playwright install chromium
+.venv\Scripts\reelfren.exe --help
+```
+
+GUI: double-click `start.bat`. Files go to `%USERPROFILE%\Downloads\ReelFren`. In Command Prompt, quote an output path that contains spaces:
+
+```bat
+.venv\Scripts\reelfren.exe download "https://reelfren.net/drama/sereal/230283581916983296-dragon-king-s-sanctuary?lang=en" --episodes 1 --output "%USERPROFILE%\Downloads\ReelFren"
+```
+
+### Linux
+
+Debian or Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-tk ffmpeg gh
+gh auth login
+gh repo clone joefebrian/reelfren-tool
+cd reelfren-tool
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+python -m playwright install chromium
+python -m playwright install-deps chromium
+chmod +x start.sh
+reelfren --help
+```
+
+Fedora uses `sudo dnf install python3 python3-tkinter ffmpeg gh`. Arch uses `sudo pacman -S python tk ffmpeg github-cli`. The GUI is `./start.sh` or `python -m reelfren_tool.gui`. Files go to `~/Downloads/ReelFren`.
 
 ## Install from this folder
+
+macOS or Linux:
 
 ```bash
 cd "/Users/joefebrian/Downloads/Working Desk/reelfren-tool"
@@ -36,7 +82,14 @@ python -m playwright install chromium
 reelfren --help
 ```
 
-Use Python 3.11 or newer. Homebrew Python 3.12 works. The GUI needs Tk. On Homebrew that is `brew install python-tk@3.12`. `ffmpeg` is only needed when a provider offers HLS (`.m3u8`) and yt-dlp cannot mux it. `ffprobe`, if installed, labels the real video height after a download.
+Windows, from the same folder:
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m playwright install chromium
+.venv\Scripts\reelfren.exe --help
+```
 
 ## Download one episode
 
@@ -96,7 +149,7 @@ The desktop window uses the same download code:
 python -m reelfren_tool.gui
 ```
 
-Or double-click `start.command` after `chmod +x start.command`.
+Or launch `start.command` on macOS, `start.bat` on Windows, or `./start.sh` on Linux.
 
 ## How a watch URL is resolved
 
@@ -129,7 +182,7 @@ The video API often answers without a login. The watch page itself sits behind C
 | Run log | `data/logs/run-<timestamp>.log` |
 | Discovery capture | `data/discovery/<timestamp>.json` |
 | Browser profile | `data/browser-profile/` |
-| Per-title summary | `~/Downloads/ReelFren/<Title>/download_summary.json` |
+| Per-title summary | `~/Downloads/ReelFren/<Title>/download_summary.json` on macOS and Linux, `%USERPROFILE%\Downloads\ReelFren\<Title>\download_summary.json` on Windows |
 
 The summary lists the input URL, provider, series id, title, requested episodes, successes, skips, failures, missing episodes, and the output folder.
 

@@ -19,6 +19,12 @@ def test_sanitizer_keeps_unicode_letters():
     assert sanitize_component("Café Drama") == "Café_Drama"
 
 
+def test_sanitizer_avoids_windows_reserved_names_and_trailing_dots():
+    assert sanitize_component("CON") == "_CON"
+    assert sanitize_component("aux") == "_aux"
+    assert sanitize_component("episode.") == "episode"
+
+
 def test_episode_filenames():
     assert build_episode_filename(1, None) == "EP01_unknown.mp4"
     assert build_episode_filename(2, "720p") == "EP02_720p.mp4"

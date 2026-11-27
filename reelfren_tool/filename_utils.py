@@ -5,16 +5,26 @@ import uuid
 
 _UNSAFE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 _REPEATED = re.compile(r"_+")
+_WINDOWS_RESERVED = {
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    *(f"COM{index}" for index in range(1, 10)),
+    *(f"LPT{index}" for index in range(1, 10)),
+}
 
 
 def sanitize_component(name: str) -> str:
-    """Make a single path component safe on macOS while keeping Unicode letters."""
+    """Make one path component safe on Windows, macOS, and Linux."""
     text = _UNSAFE.sub(" ", name or "")
     text = text.replace("\u00a0", " ")
     text = re.sub(r"\s+", "_", text.strip())
     text = _REPEATED.sub("_", text).strip("._ ")
     if text in {"", ".", ".."}:
         return "untitled"
+    if text.upper().split(".", 1)[0] in _WINDOWS_RESERVED:
+        text = f"_{text}"
     return text
 
 

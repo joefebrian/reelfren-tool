@@ -1,7 +1,7 @@
 [project]
 name = "reelfren-tool"
 version = "0.1.0"
-description = "Personal-use tool that downloads ReelFren episodes to your Mac."
+description = "Personal-use tool that downloads ReelFren episodes on macOS, Windows, and Linux."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

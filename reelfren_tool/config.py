@@ -1,13 +1,26 @@
 from __future__ import annotations
 
 import os
+import platform
 from pathlib import Path
 
-USER_AGENT = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/131.0.0.0 Safari/537.36"
-)
+
+def _user_agent() -> str:
+    system = platform.system()
+    if system == "Windows":
+        token = "Windows NT 10.0; Win64; x64"
+    elif system == "Linux":
+        token = "X11; Linux x86_64"
+    else:
+        token = "Macintosh; Intel Mac OS X 10_15_7"
+    return (
+        f"Mozilla/5.0 ({token}) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    )
+
+
+USER_AGENT = _user_agent()
 
 API_BASE = "https://api.reelfren.net"
 API_CV = "v21"
